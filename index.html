@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pixel Grid System • Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif;
+            font-weight: 600;
+        }
+
+        .pixel-grid {
+            background-image: 
+                linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pixel-grid::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+            background-size: 8px 8px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-element {
+            transition: box-shadow 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .grid-element:hover {
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .metric-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .math-formula {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.75rem;
+        }
+
+        .sync-log {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <!-- Header -->
+    <div class="border-b border-zinc-800 bg-zinc-900/50 backdrop-blur-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-x-3">
+                <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
+                    <i class="fa-solid fa-th-large text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-display text-2xl tracking-tighter">Universal Pixel Grid</h1>
+                    <p class="text-xs text-zinc-500 -mt-1">Locked to real device pixels • Live-synced</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-x-3">
+                <div class="flex items-center gap-x-2 px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-2xl text-sm">
+                    <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                    <span class="font-medium text-emerald-400">LIVE SYNCED</span>
+                </div>
+                <button onclick="enterFullScreenDemo()" 
+                        class="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-2xl text-sm font-medium flex items-center gap-x-2 transition-colors">
+                    <i class="fa-solid fa-expand mr-1.5"></i>
+                    <span>Full Screen Demo</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 pt-8 pb-12">
+        <!-- Intro -->
+        <div class="max-w-2xl mb-8">
+            <p class="text-lg text-zinc-400">Every element positioned with exact pixel math on the device's native grid. 
+            No percentages. No Flexbox as default. Auto re-syncs on any change.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Live Metrics -->
+            <div class="lg:col-span-4 bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-semibold flex items-center gap-x-2">
+                        <i class="fa-solid fa-microchip text-blue-400"></i>
+                        <span>Live Device Metrics</span>
+                    </h3>
+                </div>
+                
+                <div class="space-y-4 text-sm">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
+                            <div class="text-xs text-zinc-500">DEVICE SCREEN</div>
+                            <div id="metric-screen" class="font-mono text-lg font-semibold metric-value">— × —</div>
+                            <div class="text-[10px] text-zinc-500">device pixels</div>
+                        </div>
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
+                            <div class="text-xs text-zinc-500">DEVICE PIXEL RATIO</div>
+                            <div id="metric-dpr" class="font-mono text-lg font-semibold metric-value">—</div>
+                            <div class="text-[10px] text-zinc-500">physical : CSS</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
+                        <div class="text-xs text-zinc-500">EFFECTIVE DEVICE PIXELS</div>
+                        <div id="metric-effective" class="font-mono text-lg font-semibold metric-value">— × —</div>
+                    </div>
+                    
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
+                        <div class="text-xs text-zinc-500">CURRENT VIEWPORT (CSS px)</div>
+                        <div id="metric-viewport" class="font-mono text-lg font-semibold metric-value">— × —</div>
+                    </div>
+                    
+                    <div class="pt-2 border-t border-zinc-800">
+                        <div class="text-xs text-zinc-500 mb-1">CENTERED ELEMENT (math)</div>
+                        <div id="metric-center" class="font-mono text-sm bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 metric-value">
+                            left = (containerW − 480) / 2
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Universal Pixel Grid Demo -->
+            <div class="lg:col-span-8">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <div>
+                        <span class="font-semibold">Universal Pixel Grid Surface</span>
+                        <span class="ml-2 text-xs px-2 py-0.5 bg-zinc-800 text-zinc-400 rounded-full">position: absolute + pure math</span>
+                    </div>
+                    <div class="flex items-center gap-x-2">
+                        <button onclick="syncLayout()" 
+                                class="text-xs px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 rounded-2xl flex items-center gap-x-1.5 transition-colors">
+                            <i class="fa-solid fa-sync fa-sm"></i>
+                            <span>Re-sync</span>
+                        </button>
+                        <button onclick="addNewElement()" 
+                                class="text-xs px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded-2xl flex items-center gap-x-1.5 transition-colors">
+                            <i class="fa-solid fa-plus fa-sm"></i>
+                            <span>Add Element</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- The Grid Container -->
+                <div id="grid-container" 
+                     class="pixel-grid w-full h-[520px] bg-zinc-900 border border-zinc-700 rounded-3xl overflow-hidden shadow-2xl relative">
+                    
+                    <!-- Top Bar -->
+                    <div id="top-bar" 
+                         class="absolute top-4 left-4 right-4 h-12 bg-zinc-800/90 border border-zinc-700 rounded-2xl flex items-center px-5 text-sm z-20">
+                        <div class="flex items-center gap-x-3 w-full">
+                            <div class="font-medium">Universal Pixel Grid • v0.1</div>
+                            <div class="flex-1"></div>
+                            <div class="text-emerald-400 text-xs px-2.5 py-1 bg-emerald-950/50 rounded-xl flex items-center gap-x-1">
+                                <i class="fa-solid fa-check-double"></i>
+                                <span>Synced to device grid</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Left Sidebar -->
+                    <div id="sidebar" 
+                         class="absolute top-[72px] left-4 w-52 bg-zinc-800/90 border border-zinc-700 rounded-2xl p-4 text-sm z-10">
+                        <div class="text-xs uppercase tracking-widest text-zinc-500 mb-2">NAV</div>
+                        <div class="space-y-1 text-zinc-300">
+                            <div class="px-3 py-1.5 hover:bg-zinc-700/50 rounded-xl cursor-pointer">Dashboard</div>
+                            <div class="px-3 py-1.5 hover:bg-zinc-700/50 rounded-xl cursor-pointer">Components</div>
+                            <div class="px-3 py-1.5 hover:bg-zinc-700/50 rounded-xl cursor-pointer">Settings</div>
+                        </div>
+                    </div>
+
+                    <!-- Centered Main Content -->
+                    <div id="centered-box"
+                         class="absolute w-[480px] bg-zinc-800 border border-zinc-600 rounded-3xl p-8 shadow-xl z-30 grid-element"
+                         style="box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);">
+                        <div class="text-center">
+                            <div class="inline-flex items-center justify-center w-10 h-10 bg-blue-600 rounded-2xl mb-4">
+                                <i class="fa-solid fa-th-large text-white"></i>
+                            </div>
+                            <h2 class="font-display text-2xl tracking-tighter mb-1">Locked to Real Pixels</h2>
+                            <p class="text-zinc-400 text-sm mb-6">Positioned with exact math:<br>
+                                <span class="math-formula text-blue-400">left = (containerW − 480) / 2</span>
+                            </p>
+                            
+                            <div class="text-xs bg-zinc-900 border border-zinc-700 rounded-2xl p-3 text-left">
+                                <div class="flex justify-between text-zinc-400">
+                                    <div>Current position</div>
+                                    <div id="center-coords" class="font-mono text-emerald-400">—</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layered Elements Demo -->
+                    <div id="layer-1" 
+                         class="absolute w-44 h-28 bg-violet-600/70 border border-violet-400 rounded-2xl p-3 text-xs z-[5] grid-element"
+                         style="top: 220px; left: 380px;">
+                        <div class="font-medium">Layer 1 • z=5</div>
+                        <div class="text-[10px] text-violet-200/70 mt-1">Explicit depth ordering</div>
+                    </div>
+                    
+                    <div id="layer-2" 
+                         class="absolute w-44 h-28 bg-sky-600/70 border border-sky-400 rounded-2xl p-3 text-xs z-[15] grid-element"
+                         style="top: 250px; left: 420px;">
+                        <div class="font-medium">Layer 2 • z=15</div>
+                        <div class="text-[10px] text-sky-200/70 mt-1">Stacked with clear math relationship</div>
+                    </div>
+                    
+                    <div id="layer-3" 
+                         class="absolute w-44 h-28 bg-emerald-600/70 border border-emerald-400 rounded-2xl p-3 text-xs z-[25] grid-element"
+                         style="top: 280px; left: 460px;">
+                        <div class="font-medium">Layer 3 • z=25</div>
+                        <div class="text-[10px] text-emerald-200/70 mt-1">Highest in stack</div>
+                    </div>
+
+                </div>
+                
+                <div class="mt-3 text-xs text-zinc-500 flex items-center gap-x-2 px-1">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <span>Resize the browser or rotate device — everything re-calculates with pixel math.</span>
+                </div>
+            </div>
+            
+            <!-- Sync Log -->
+            <div class="lg:col-span-12 bg-zinc-900 border border-zinc-800 rounded-3xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="font-semibold text-sm flex items-center gap-x-2">
+                        <i class="fa-solid fa-terminal"></i>
+                        <span>Sync Log</span>
+                    </div>
+                    <button onclick="clearLog()" class="text-xs text-zinc-400 hover:text-zinc-300">Clear</button>
+                </div>
+                <div id="log-container" 
+                     class="sync-log bg-zinc-950 border border-zinc-800 rounded-2xl p-4 h-28 overflow-auto text-emerald-400/90 text-xs space-y-0.5 font-mono">
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        function initTailwind() {
+            // Tailwind already loaded via CDN
+        }
+
+        let logCount = 0;
+        const MAX_LOG = 12;
+
+        function logEvent(message) {
+            const container = document.getElementById('log-container');
+            const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            
+            const entry = document.createElement('div');
+            entry.className = 'flex gap-x-2';
+            entry.innerHTML = `
+                <span class="text-zinc-500 w-16 flex-shrink-0">[${timestamp}]</span>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(entry);
+            logCount++;
+            
+            if (logCount > MAX_LOG) {
+                container.removeChild(container.firstChild);
+            }
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log-container').innerHTML = '';
+            logCount = 0;
+        }
+
+        function updateMetrics() {
+            const dpr = window.devicePixelRatio || 1;
+            const screenW = window.screen.width;
+            const screenH = window.screen.height;
+            const viewportW = window.innerWidth;
+            const viewportH = window.innerHeight;
+            
+            document.getElementById('metric-screen').textContent = `${screenW} × ${screenH}`;
+            document.getElementById('metric-dpr').textContent = dpr.toFixed(2);
+            document.getElementById('metric-effective').textContent = `${Math.round(screenW * dpr)} × ${Math.round(screenH * dpr)}`;
+            document.getElementById('metric-viewport').textContent = `${viewportW} × ${viewportH}`;
+            
+            const centerBox = document.getElementById('centered-box');
+            if (centerBox) {
+                const container = document.getElementById('grid-container');
+                const containerW = container.clientWidth;
+                const left = parseFloat(centerBox.style.left) || 0;
+                
+                document.getElementById('metric-center').innerHTML = 
+                    `left = (containerW − 480) / 2 = <span class="text-emerald-400">${Math.round(left)}px</span>`;
+                
+                document.getElementById('center-coords').textContent = 
+                    `${Math.round(left)}px, ${parseFloat(centerBox.style.top) || 0}px`;
+            }
+        }
+
+        function syncLayout() {
+            const container = document.getElementById('grid-container');
+            if (!container) return;
+            
+            const containerW = container.clientWidth;
+            const containerH = container.clientHeight;
+            
+            // Centered box
+            const centered = document.getElementById('centered-box');
+            const boxW = 480;
+            const boxH = centered.offsetHeight || 280;
+            
+            const centerLeft = Math.round((containerW - boxW) / 2);
+            const centerTop = Math.round((containerH - boxH) / 2);
+            
+            centered.style.left = `${centerLeft}px`;
+            centered.style.top = `${centerTop}px`;
+            centered.style.width = `${boxW}px`;
+            
+            // Top bar
+            const topBar = document.getElementById('top-bar');
+            topBar.style.left = `16px`;
+            topBar.style.right = `16px`;
+            topBar.style.width = `auto`;
+            
+            // Sidebar
+            const sidebar = document.getElementById('sidebar');
+            sidebar.style.left = `16px`;
+            sidebar.style.top = `72px`;
+            
+            updateMetrics();
+            
+            logEvent(`Synced • ${containerW}×${containerH} • centered at (${centerLeft}, ${centerTop})`);
+        }
+
+        function addNewElement() {
+            const container = document.getElementById('grid-container');
+            const containerW = container.clientWidth;
+            const containerH = container.clientHeight;
+            
+            const newEl = document.createElement('div');
+            newEl.className = `absolute bg-amber-600/80 border border-amber-400 rounded-2xl p-4 text-xs grid-element z-[30]`;
+            newEl.style.width = '180px';
+            newEl.style.height = '90px';
+            
+            const elW = 180;
+            const elH = 90;
+            const left = containerW - elW - 80;
+            const top = containerH - elH - 120;
+            
+            newEl.style.left = `${left}px`;
+            newEl.style.top = `${top}px`;
+            
+            newEl.innerHTML = `
+                <div class="font-medium">New Element</div>
+                <div class="text-amber-200/70 text-[10px] mt-1">Positioned with pixel math</div>
+                <div class="text-[10px] mt-2 font-mono text-amber-300">${left}px, ${top}px</div>
+            `;
+            
+            newEl.onclick = () => newEl.remove();
+            
+            container.appendChild(newEl);
+            
+            logEvent(`Added element at (${left}, ${top}) using pixel math`);
+            setTimeout(syncLayout, 50);
+        }
+
+        function enterFullScreenDemo() {
+            const container = document.getElementById('grid-container');
+            if (!container) return;
+            
+            container.style.position = 'fixed';
+            container.style.top = '0';
+            container.style.left = '0';
+            container.style.width = '100vw';
+            container.style.height = '100vh';
+            container.style.zIndex = '9999';
+            container.style.borderRadius = '0';
+            container.style.border = 'none';
+            
+            const exitBtn = document.createElement('button');
+            exitBtn.className = 'fixed top-4 right-4 z-[10000] px-4 py-2 bg-zinc-900 border border-zinc-700 rounded-2xl text-sm flex items-center gap-x-2';
+            exitBtn.innerHTML = `<i class="fa-solid fa-times mr-2"></i> Exit Full Screen`;
+            exitBtn.onclick = () => {
+                container.style.position = '';
+                container.style.top = '';
+                container.style.left = '';
+                container.style.width = '';
+                container.style.height = '';
+                container.style.zIndex = '';
+                container.style.borderRadius = '';
+                container.style.border = '';
+                exitBtn.remove();
+                syncLayout();
+            };
+            
+            document.body.appendChild(exitBtn);
+            
+            setTimeout(() => {
+                syncLayout();
+                logEvent('Entered full-screen universal pixel grid mode');
+            }, 100);
+        }
+
+        function setupEventListeners() {
+            const container = document.getElementById('grid-container');
+            
+            window.addEventListener('resize', () => syncLayout());
+            
+            window.addEventListener('orientationchange', () => {
+                setTimeout(syncLayout, 150);
+                logEvent('Orientation changed — layout re-synced');
+            });
+            
+            if (window.ResizeObserver) {
+                const ro = new ResizeObserver(() => syncLayout());
+                ro.observe(container);
+            }
+            
+            setTimeout(() => {
+                syncLayout();
+                updateMetrics();
+                logEvent('Initial sync complete — locked to device pixel grid');
+            }, 300);
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key.toLowerCase() === '?' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    syncLayout();
+                    logEvent('Manual re-sync via keyboard');
+                }
+            });
+        }
+
+        function initializeDemo() {
+            initTailwind();
+            setupEventListeners();
+            
+            setTimeout(() => {
+                const container = document.getElementById('log-container');
+                if (container.children.length === 0) {
+                    logEvent('System initialized — using exact pixel mathematics');
+                }
+            }, 800);
+        }
+
+        window.onload = initializeDemo;
+    </script>
+</body>
+</html>
